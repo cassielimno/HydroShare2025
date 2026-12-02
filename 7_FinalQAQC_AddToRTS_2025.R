@@ -150,6 +150,7 @@ for(i in unique(chem.n$Characteristic_Name)){
   
 }
 
+
 #test physical values in the same way
 #filter for just those
 unique(data$Characteristic_ID)
@@ -178,6 +179,7 @@ phys.n$year<-as.character(phys.n$year)
     print(ggplotly(hey))
     
   }
+
 
 #split data so all the graphs show up
 
@@ -384,6 +386,8 @@ data6<- rbind(data5, test4)
 #there is code to do this in 4_WQX-labs but it doesn't always work
 #so look in EDDs and see if there are any blanks or duplicates and 
 #label them here
+#also mark samples with a B qualifier if detection in the blank exceeds 10% of the result value
+#make samples with a J qualifier if releative percent difference between the duplicate is over 25%
 
 
 test5<- data6 %>% filter(Activity_Start_Date == "2025-05-28" & Activity_Start_Time == "12:45:00") 
@@ -391,20 +395,49 @@ test5<- data6 %>% filter(Activity_Start_Date == "2025-05-28" & Activity_Start_Ti
 test5<- test5 %>% 
   mutate(Activity_Type = case_when(Activity_ID == "WF-LK-IP2_2025-05-28_12:45:00_S" ~ "QC-FD", 
                                    .default = test5$Activity_Type))
+#split into duplicate and not
+detach("package:plyr", unload = TRUE)
+dup<- test5 %>% filter(Activity_Type == "QC-FD") %>% mutate(dup = Result_Value)
+
+org<- test5 %>% filter(Activity_Type == "S-ROUTINE") %>% mutate(org = Result_Value)
+
+both<-full_join(x = org, y = dup)
+glimpse(both)
+#test relative percent difference on the duplicate
+both2<-both %>% group_by(Characteristic_ID) %>%  mutate(rpd = ((max(org, na.rm = TRUE)-max(dup, na.rm = TRUE))
+                                                              /((max(org, na.rm = TRUE) + max(dup, na.rm = TRUE)) * .5))* 100)
+
+
+
 
 test6<- data6 %>% filter(Activity_Start_Date == "2025-05-28" & Activity_Start_Time == "13:00:00") %>% 
-  mutate(Activity_Type = "QC-FB")
+  mutate(Activity_Type = "QC-FB") #TOC NEEDS TO BE FLAGGED WITH A B QUALIFIER BECAUSE DETERCTION IN THE BLANK EXCEEDS 10% OF
+                                  #RESULT VALUE
 
 #take those out of main dataframe
 data7<- data6 %>% filter(!(Activity_Start_Date == "2025-05-28" & Activity_Start_Time == "13:00:00")) %>% 
-   filter(!(Activity_Start_Date == "2025-05-28" & Activity_Start_Time == "12:45:00"))
+   filter(!(Activity_Start_Date == "2025-05-28" & Activity_Start_Time == "12:45:00"))   ####FIX THIS IT TAKES OUT A SECCHI DEPTH
+                                                                                          #FROM TEST 6 AND TEST 6 IS A DUPLICATE
+                                                                                          #CAN PROBABLY JUST STAY IN THE DATA
 
 
-#rbind edited ones back on to dataframe
-data8<- rbind(data7, test5, test6)
+#TOTAL PHOSPHORUS NEEDS TO BE MARKED WITH AN J QUAL
+#NEXT STEPS MARK PHOS AND TOC BLANK BUT LEAVE IT ALL IN
+data7<- data6 %>% mutate(Result_Qualifier = case_when(Activity_Start_Date == "2025-05-28" & Characteristic_ID == "ORGANIC-C"
+                                                      & Station_ID == "WF-LK-IP1" ~ "B", #,mark all toc samples from wf-lk-ip1 on that day
+                                                      Activity_Start_Date == "2025-05-28" & Characteristic_ID == "TP"
+                                                                & Station_ID == "WF-LK-IP2" ~ "J",
+                                                      .default = data6$Result_Qualifier),
+                         Activity_Type = case_when(Activity_ID == "WF-LK-IP2_2025-05-28_12:45:00_S" ~ "QC-FD",
+                                                   Activity_Start_Date == "2025-05-28" 
+                                                   & Activity_Start_Time == "13:00:00" ~ "QC-FB",
+                                                   .default = data6$Activity_Type) )
+
+
+
 
 #now export for DEQ data base
-datafinal<-data8 %>% select(-year, -day, -month)
+datafinal<-data7 %>% select(-year, -day, -month)
 #so you know where it goes
 setwd("C:/Users/User/Dropbox/WLI (2)/CASSIE/WhitefishFinalData")
 
