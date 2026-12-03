@@ -268,11 +268,16 @@ stations$Longitude <- as.numeric(stations$Longitude)
 
 
 #Start excel for this upload using project information
-setwd("C:/Users/User/Dropbox/WLI (2)/CASSIE/ProcessingForHydroShare/HydroShare2025")
-write.xlsx(project, "HydroShareIntermediateData2025/WWQMP_Baseline_EDD_26-02-24_cr.xlsx",
-           sheetName= "Project")
+setwd("C:/Users/User/Dropbox/WLI (2)/CASSIE/ProcessingForHydroShare/TempFolder")
+#setwd("C:/Users/User/Dropbox/WLI (2)/CASSIE/ProcessingForHydroShare/HydroShare2025") #FIX
+# write.xlsx(project, "HydroShareIntermediateData2025/WWQMP_Baseline_EDD_26-02-24_cr.xlsx", #FIX ####
+#            sheetName= "Project")
 
-wwqmp.lab <- loadWorkbook("HydroShareIntermediateData2025/WWQMP_Baseline_EDD_26-02-24_cr.xlsx")
+write.xlsx(project, "WWQMP_Baseline_EDD_26-02-24_cr.xlsx", #FIX ####
+                     sheetName= "Project")
+
+# wwqmp.lab <- loadWorkbook("HydroShareIntermediateData2025/WWQMP_Baseline_EDD_26-02-24_cr.xlsx")
+wwqmp.lab <- loadWorkbook("WWQMP_Baseline_EDD_26-02-24_cr.xlsx")
 
 #Add station worksheet
 addWorksheet(wb= wwqmp.lab, "Stations")
@@ -533,7 +538,12 @@ addWorksheet(wb= wwqmp.lab, "Result")
 writeData(wb= wwqmp.lab, sheet= "Result", x= result.wsheet)
 
 #Write out final excel worksheet for Baseline EDDs
-setwd("C:/Users/User/Dropbox/WLI (2)/CASSIE/ProcessingForHydroShare/HydroShare2025")
-saveWorkbook(wb= wwqmp.lab, "HydroShareIntermediateData2025/WWQMP_Lab_EDD_25-03-03_cr.xlsx",
+#setwd("C:/Users/User/Dropbox/WLI (2)/CASSIE/ProcessingForHydroShare/HydroShare2025") fiux ####
+setwd("C:/Users/User/Dropbox/WLI (2)/CASSIE/ProcessingForHydroShare/TempFolder")
+# saveWorkbook(wb= wwqmp.lab, "HydroShareIntermediateData2025/WWQMP_Lab_EDD_25-03-03_cr.xlsx",
+#              overwrite = TRUE)
+
+
+saveWorkbook(wb= wwqmp.lab, "WWQMP_Lab_EDD_25-03-03_cr.xlsx",
              overwrite = TRUE)
 

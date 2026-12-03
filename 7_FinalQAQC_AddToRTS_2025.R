@@ -422,7 +422,7 @@ data7<- data6 %>% filter(!(Activity_Start_Date == "2025-05-28" & Activity_Start_
 
 
 #TOTAL PHOSPHORUS NEEDS TO BE MARKED WITH AN J QUAL
-#NEXT STEPS MARK PHOS AND TOC BLANK BUT LEAVE IT ALL IN
+#NEXT STEPS MARK PHOS AND TOC BLANK leave duplicate in but not the blank
 data7<- data6 %>% mutate(Result_Qualifier = case_when(Activity_Start_Date == "2025-05-28" & Characteristic_ID == "ORGANIC-C"
                                                       & Station_ID == "WF-LK-IP1" ~ "B", #,mark all toc samples from wf-lk-ip1 on that day
                                                       Activity_Start_Date == "2025-05-28" & Characteristic_ID == "TP"
@@ -431,7 +431,8 @@ data7<- data6 %>% mutate(Result_Qualifier = case_when(Activity_Start_Date == "20
                          Activity_Type = case_when(Activity_ID == "WF-LK-IP2_2025-05-28_12:45:00_S" ~ "QC-FD",
                                                    Activity_Start_Date == "2025-05-28" 
                                                    & Activity_Start_Time == "13:00:00" ~ "QC-FB",
-                                                   .default = data6$Activity_Type) )
+                                                   .default = data6$Activity_Type) ) %>% 
+  filter(!(Activity_Type == "QC-FB"))
 
 
 
