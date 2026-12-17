@@ -94,6 +94,9 @@ phys<- data %>% filter(Characteristic_ID %in% target2, Station_ID == "WF-LK-IP1"
                           Station_ID == "WF-LK-IP2")
 phys$year<-as.character(phys$year)
 
+glimpse(phys)
+phys$Result_Depth_Height_Measure<-as.numeric(phys$Result_Depth_Height_Measure)
+phys$Result_Value<-as.numeric(phys$Result_Value)
 for(i in unique(phys$Characteristic_Name)){
   
   onephys<- phys %>% filter(Characteristic_Name == i)
@@ -163,7 +166,9 @@ target2<- c("BAR-PRESSURE", "TEMP-W", "DO-SAT", "DO", "SC")
 phys.n<- nmln %>% filter(Characteristic_ID %in% target2)
 phys.n$year<-as.character(phys.n$year)
 
-
+glimpse(phys.n)
+phys.n$Result_Depth_Height_Measure<-as.numeric(phys.n$Result_Depth_Height_Measure)
+phys.n$Result_Value<-as.numeric(phys.n$Result_Value)
 
   
   for(j in unique(phys.n$Station_ID)) {
@@ -189,7 +194,9 @@ nmln.a<- nmln %>% filter(str_detect(Station_ID, "^A|^B|^C|^D|^E|^F|^G|^H|^I|^J|^
 phys.a<- nmln.a %>% filter(Characteristic_ID %in% target2)
 phys.a$year<-as.character(phys.a$year)
 
-
+glimpse(phys.a)
+phys.a$Result_Depth_Height_Measure<-as.numeric(phys.a$Result_Depth_Height_Measure)
+phys.a$Result_Value<-as.numeric(phys.a$Result_Value)
 
 
 for(j in unique(phys.a$Station_ID)) {
@@ -214,7 +221,9 @@ nmln.a<- nmln %>% filter(str_detect(Station_ID, "^A|^B|^C|^D|^E"))
 phys.a<- nmln.a %>% filter(Characteristic_ID %in% target2)
 phys.a$year<-as.character(phys.a$year)
 
-
+glimpse(phys.a)
+phys.a$Result_Depth_Height_Measure<-as.numeric(phys.a$Result_Depth_Height_Measure)
+phys.a$Result_Value<-as.numeric(phys.a$Result_Value)
 
 
 for(j in unique(phys.a$Station_ID)) {
@@ -235,11 +244,11 @@ for(j in unique(phys.a$Station_ID)) {
 
 data2<-clear.na(data2) #if you don't run this it takes out chem data which has na as a depth
 #should take out 22
-data3<-data2 %>% filter(!(Station_ID == "ROGERS" & Result_Depth_Height_Measure == 4.69)) %>%
-        filter(!(Station_ID == "MURPHY" & Result_Depth_Height_Measure == 8.01)) %>%
-        filter(!(Station_ID == "MURRAY" & Result_Depth_Height_Measure == 0)) %>%
-        filter(!(Station_ID == "GLEN" & Result_Depth_Height_Measure == 10.79)) %>%
-         filter(!(Station_ID == "ASHLEY-E" & Result_Depth_Height_Measure == 44.01))
+data3<-data2 %>% filter(!(Station_ID == "ROGERS" & Result_Depth_Height_Measure == 4.69)) %>% #5 points at bottom
+        filter(!(Station_ID == "MURPHY" & Result_Depth_Height_Measure == 8.01)) %>% #5 points at bottom
+        filter(!(Station_ID == "MURRAY" & Result_Depth_Height_Measure == 0)) %>% #2 points at surface
+        filter(!(Station_ID == "GLEN" & Result_Depth_Height_Measure == 10.79)) %>% #5 points at bottom
+         filter(!(Station_ID == "ASHLEY-E" & Result_Depth_Height_Measure == 44.01)) #5 points at bottom
 
 
 
@@ -276,6 +285,9 @@ target2<- c("BAR-PRESSURE", "TEMP-W", "DO-SAT", "DO", "SC")
 
 phys<- data %>% filter(Characteristic_ID %in% target2, Station_ID == "TALLY")
 phys$year<-as.character(phys$year)
+glimpse(phys.a)
+phys$Result_Depth_Height_Measure<-as.numeric(phys$Result_Depth_Height_Measure)
+phys$Result_Value<-as.numeric(phys$Result_Value)
 
 for(i in unique(phys$Characteristic_Name)){
   
@@ -373,6 +385,7 @@ data5<- data4 %>% mutate(Result_Comment = case_when(str_detect(Activity_ID, "WAL
 
 
 #convert temp to f
+data4$Result_Value<- as.numeric(data4$Result_Value)
 test4<- data4 %>% filter(Station_ID == "SWIFT-CRK-OLN", Activity_Start_Date == "2025-09-22",
                          Characteristic_ID == "TEMP-W") %>% 
   mutate(Result_Value = (Result_Value*9/5)+32)
@@ -395,6 +408,8 @@ test5<- data6 %>% filter(Activity_Start_Date == "2025-05-28" & Activity_Start_Ti
 test5<- test5 %>% 
   mutate(Activity_Type = case_when(Activity_ID == "WF-LK-IP2_2025-05-28_12:45:00_S" ~ "QC-FD", 
                                    .default = test5$Activity_Type))
+
+test5$Result_Value<- as.numeric(test5$Result_Value)
 #split into duplicate and not
 detach("package:plyr", unload = TRUE)
 dup<- test5 %>% filter(Activity_Type == "QC-FD") %>% mutate(dup = Result_Value)
@@ -404,6 +419,7 @@ org<- test5 %>% filter(Activity_Type == "S-ROUTINE") %>% mutate(org = Result_Val
 both<-full_join(x = org, y = dup)
 glimpse(both)
 #test relative percent difference on the duplicate
+
 both2<-both %>% group_by(Characteristic_ID) %>%  mutate(rpd = ((max(org, na.rm = TRUE)-max(dup, na.rm = TRUE))
                                                               /((max(org, na.rm = TRUE) + max(dup, na.rm = TRUE)) * .5))* 100)
 
